@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Academic Map</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #map {
+      height: 100vh; /* full screen */
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white">
+  <div id="map"></div>
+
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap&v=weekly"
+    async defer>
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
+let map;
+
+function initMap() {
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 20, lng: 0 }, // world center
+    zoom: 2,
+    styles: [ // dark mode style
+      { elementType: "geometry", stylers: [{ color: "#212121" }] },
+      { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+      { elementType: "labels.text.fill", stylers: [{ color: "#757575" }] },
+      { elementType: "labels.text.stroke", stylers: [{ color: "#212121" }] },
+      { featureType: "water", elementType: "geometry", stylers: [{ color: "#000000" }] }
+    ]
+  });
+
+  // Example essay/article markers
+  const locations = [
+    {
+      position: { lat: 51.5074, lng: -0.1278 }, // London
+      title: "London Politics Essay",
+      content: `<h2 class="font-bold">London Politics</h2>
+                <p>An analysis of political polarisation in the UK.</p>
+                <a href="essays/london-politics.pdf" target="_blank" class="text-blue-400">Read essay</a>`
+    },
+    {
+      position: { lat: 14.5995, lng: 120.9842 }, // Manila
+      title: "Philippines Hazards",
+      content: `<h2 class="font-bold">Natural Hazards in the Philippines</h2>
+                <p>Comparing economic losses and mortality rates between regions.</p>
+                <a href="essays/philippines-hazards.pdf" target="_blank" class="text-blue-400">Read essay</a>`
+    }
+  ];
+
+  // Loop through and create markers
+  locations.forEach(loc => {
+    const marker = new google.maps.Marker({
+      position: loc.position,
+      map,
+      title: loc.title,
+    });
+
+    const infowindow = new google.maps.InfoWindow({
+      content: loc.content
+    });
+
+    marker.addListener("click", () => {
+      infowindow.open(map, marker);
+    });
+  });
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>My Academic Map</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    html,body { height:100%; margin:0; }
+    #map { height:100vh; width:100%; }
+    .popup a { color: #1e90ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // 1. create the map and set the view (world)
+    const map = L.map('map').setView([20, 0], 2);
+
+    // 2. use OpenStreetMap tiles (no API key)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    // 3. your essays (example data — change titles/URLs)
+    const essays = [
+      {
+        lat: 51.5074, lng: -0.1278,
+        title: "London Politics",
+        desc: "An essay on UK political polarisation.",
+        url: "essays/london-politics.pdf",
+        category: "politics"
+      },
+      {
+        lat: 14.5995, lng: 120.9842,
+        title: "Philippines Hazards",
+        desc: "Comparing economic losses and mortality.",
+        url: "essays/philippines-hazards.pdf",
+        category: "environment"
+      },
+      {
+        lat: 50.4285, lng: -4.0458,
+        title: "Princetown Precipitation",
+        desc: "Regression analysis of winter precipitation (1951–1999).",
+        url: "essays/princetown-precip.pdf",
+        category: "research"
+      }
+    ];
+
+    // small helper: category → colour
+    function colorFor(cat) {
+      return cat === "politics" ? "#d9534f"
+           : cat === "environment" ? "#0275d8"
+           : "#5cb85c";
+    }
+
+    // 4. create circle markers with popups
+    essays.forEach(e => {
+      const marker = L.circleMarker([e.lat, e.lng], {
+        radius: 8,
+        color: colorFor(e.category),
+        fillColor: colorFor(e.category),
+        fillOpacity: 0.9
+      }).addTo(map);
+
+      const popupHtml = `
+        <div class="popup">
+          <strong>${e.title}</strong>
+          <p style="margin:6px 0 8px 0;">${e.desc}</p>
+          <a href="${e.url}" target="_blank">Open essay</a>
+        </div>`;
+
+      marker.bindPopup(popupHtml);
+    });
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>My Academic Map</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    html,body { height:100%; margin:0; }
+    #map { height:100vh; width:100%; }
+    .popup a { color: #1e90ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // 1. create the map and set the view (world)
+    const map = L.map('map').setView([20, 0], 2);
+
+    // 2. use OpenStreetMap tiles (no API key)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    // 3. your essays (example data — change titles/URLs)
+    const essays = [
+      {
+        lat: 51.5074, lng: -0.1278,
+        title: "London Politics",
+        desc: "An essay on UK political polarisation.",
+        url: "essays/london-politics.pdf",
+        category: "politics"
+      },
+      {
+        lat: 14.5995, lng: 120.9842,
+        title: "Philippines Hazards",
+        desc: "Comparing economic losses and mortality.",
+        url: "essays/philippines-hazards.pdf",
+        category: "environment"
+      },
+      {
+        lat: 50.4285, lng: -4.0458,
+        title: "Princetown Precipitation",
+        desc: "Regression analysis of winter precipitation (1951–1999).",
+        url: "essays/princetown-precip.pdf",
+        category: "research"
+      }
+    ];
+
+    // small helper: category → colour
+    function colorFor(cat) {
+      return cat === "politics" ? "#d9534f"
+           : cat === "environment" ? "#0275d8"
+           : "#5cb85c";
+    }
+
+    // 4. create circle markers with popups
+    essays.forEach(e => {
+      const marker = L.circleMarker([e.lat, e.lng], {
+        radius: 8,
+        color: colorFor(e.category),
+        fillColor: colorFor(e.category),
+        fillOpacity: 0.9
+      }).addTo(map);
+
+      const popupHtml = `
+        <div class="popup">
+          <strong>${e.title}</strong>
+          <p style="margin:6px 0 8px 0;">${e.desc}</p>
+          <a href="${e.url}" target="_blank">Open essay</a>
+        </div>`;
+
+      marker.bindPopup(popupHtml);
+    });
+  </script>
+</body>
+</html>
